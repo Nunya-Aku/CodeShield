@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A local, advisory security scanner for HTML, CSS, and Python source files.">
+  <title>CodeShield — local code scanner</title>
+  <style>
+    :root { color-scheme: light; font-family: Inter, "Segoe UI", Arial, sans-serif; color: #302d29; background: #f4f1eb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header { background: #e9e2d6; color: #302d29; padding: 24px max(24px, calc((100% - 1040px) / 2)); border-bottom: 1px solid #d8cfc0; }
+    header h1 { margin: 0; font-size: 1.65rem; }
+    header p { margin: 7px 0 0; color: #6c6256; }
+    main { max-width: 1040px; margin: 28px auto; padding: 0 20px 36px; }
+    .panel { background: #fffdfa; border: 1px solid #e3ddd2; border-radius: 12px; padding: 22px; box-shadow: 0 5px 20px #382d1a0a; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    h2 { font-size: 1.05rem; margin: 0 0 14px; }
+    label { display: block; font-weight: 600; margin-bottom: 8px; }
+    select, textarea, input[type="file"] { width: 100%; font: inherit; }
+    select, textarea { border: 1px solid #d2c9bc; border-radius: 7px; padding: 10px 12px; background: #fffdfa; color: #302d29; }
+    textarea { min-height: 180px; resize: vertical; font: 13px/1.5 Consolas, monospace; }
+    .hint { color: #70685e; font-size: .9rem; line-height: 1.45; }
+    .actions { display: flex; gap: 10px; align-items: center; margin-top: 16px; }
+    button { border: 0; border-radius: 7px; padding: 10px 16px; font: inherit; font-weight: 650; cursor: pointer; }
+    button.primary { color: white; background: #625544; }
+    button.secondary { color: #40382e; background: #eee8dd; }
+    button:disabled { opacity: .55; cursor: wait; }
+    #status { min-height: 1.4em; color: #625b52; margin-top: 10px; }
+    .results { margin-top: 20px; }
+    .summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .summary h2 { margin: 0; }
+    .counts { display: flex; flex-wrap: wrap; gap: 7px; }
+    .badge { display: inline-block; border-radius: 99px; padding: 4px 9px; font-size: .78rem; font-weight: 700; background: #eee9e0; }
+    .Critical, .High { color: #a51d27; background: #fdebed; }
+    .Medium { color: #845500; background: #fff4d8; }
+    .Low { color: #275b3b; background: #e7f5eb; }
+    .finding { border: 1px solid #e5dfd5; border-left: 4px solid #c74750; border-radius: 8px; padding: 15px; margin: 10px 0; }
+    .finding.Medium { border-left-color: #d29a21; }
+    .finding.Low { border-left-color: #459363; }
+    .finding h3 { margin: 0; font-size: 1rem; }
+    .finding p { margin: 9px 0 0; line-height: 1.45; }
+    .finding code { display: block; margin-top: 10px; padding: 9px; border-radius: 5px; background: #f4f1eb; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .location { color: #70685e; font-size: .85rem; margin-top: 5px; }
+    .empty { color: #70685e; padding: 18px 0; }
+    .notice { border-left: 4px solid #e0ad3a; background: #fff8e6; padding: 12px 14px; border-radius: 5px; line-height: 1.45; margin-top: 18px; }
+    footer { padding: 18px 0 0; text-align: center; color: #70685e; font-size: .9rem; }
+    footer a { color: #625544; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+    .brand { color: inherit; text-decoration: none; }
+    .brand h1 { font-size: 1.45rem; }
+    .brand p { margin: 4px 0 0; }
+    nav, .actions, .inline-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+    nav button, .text-button { padding: 8px 12px; }
+    nav a, .text-button { color: #514638; text-decoration: underline; cursor: pointer; }
+    .page[hidden], [hidden] { display: none !important; }
+    .hero { padding: clamp(30px, 7vw, 72px); background: linear-gradient(135deg, #fffdfa, #efe8dc); }
+    .hero-layout, .admin-heading, .scanner-heading { display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, .7fr); align-items: center; gap: 24px; }
+    .code-illustration { display: block; width: 100%; max-width: 440px; height: auto; margin: 0 auto; }
+    .scanner-heading { margin-bottom: 20px; }
+    .admin-heading { margin-bottom: 18px; }
+    .eyebrow { color: #75654e; text-transform: uppercase; letter-spacing: .12em; font-size: .78rem; font-weight: 700; }
+    .hero h2 { font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.08; max-width: 720px; margin: 14px 0; }
+    .hero p { color: #6c6256; font-size: 1.08rem; line-height: 1.6; max-width: 680px; }
+    .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 20px; }
+    .feature { border: 1px solid #e5dfd5; border-radius: 9px; padding: 18px; background: #fffdfa; }
+    .feature h3 { margin: 0 0 8px; }
+    .feature p { color: #70685e; line-height: 1.5; margin: 0; }
+    .auth-panel { max-width: 500px; margin: 36px auto; }
+    .auth-panel .hint { margin-bottom: 20px; }
+    .field { margin: 16px 0; }
+    .field input { width: 100%; padding: 11px 12px; border: 1px solid #d2c9bc; border-radius: 7px; background: #fffdfa; font: inherit; }
+    .error { color: #a51d27; min-height: 1.4em; }
+    .user-label { font-size: .9rem; color: #625b52; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; text-align: left; }
+    th, td { padding: 12px; border-bottom: 1px solid #e5dfd5; }
+    th { color: #625b52; font-size: .85rem; }
+    @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } .summary { align-items: flex-start; flex-direction: column; } main { margin-top: 18px; } }
+    @media (max-width: 700px) { header { align-items: flex-start; flex-direction: column; } .feature-grid { grid-template-columns: 1fr; } .hero-layout, .admin-heading, .scanner-heading { grid-template-columns: 1fr; } .code-illustration { max-width: 340px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="#home" aria-label="CodeShield home">
+      <h1>CodeShield</h1>
+      <p>Advisory security checks for HTML, CSS, and Python</p>
+    </a>
+    <nav id="guest-nav" aria-label="Account">
+      <button class="secondary" type="button" data-page="login">Log in</button>
+      <button class="primary" type="button" data-page="signup">Sign up</button>
+    </nav>
+    <nav id="user-nav" aria-label="Signed-in navigation" hidden>
+      <span class="user-label" id="user-label"></span>
+      <button class="secondary" id="scanner-link" type="button">Scanner</button>
+      <button class="secondary" id="admin-link" type="button" hidden>Admin</button>
+      <button class="secondary" id="signout" type="button">Sign out</button>
+    </nav>
+  </header>
+  <main>
+    <section class="page" id="home-page" aria-labelledby="home-heading">
+      <div class="panel hero">
+        <div class="hero-layout">
+          <div>
+            <div class="eyebrow">Practical security, clearer feedback</div>
+            <h2 id="home-heading">Find risky patterns before they become bigger problems.</h2>
+            <p>CodeShield checks HTML, CSS, and Python for a focused set of common security issues, explains why they matter, and suggests safer alternatives.</p>
+            <div class="actions">
+              <button class="primary" type="button" data-page="signup">Create a free account</button>
+              <button class="secondary" type="button" data-page="login">Log in</button>
+            </div>
+          </div>
+          <img class="code-illustration" src="/assets/client-code.svg" alt="Code editor with a security shield and scan checkmark" width="520" height="360" fetchpriority="high">
+        </div>
+      </div>
+      <div class="feature-grid">
+        <article class="feature">
+          <h3>Three supported languages</h3>
+          <p>Scan HTML, CSS, and Python files or paste a small snippet directly.</p>
+        </article>
+        <article class="feature">
+          <h3>Guidance you can use</h3>
+          <p>Each finding includes a severity, source location, plain-language risk, and suggested fix.</p>
+        </article>
+        <article class="feature">
+          <h3>Privacy-minded by design</h3>
+          <p>Source code is scanned in your browser and is not uploaded to the CodeShield server.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="page panel auth-panel" id="auth-page" aria-labelledby="auth-heading" hidden>
+      <h2 id="auth-heading">Sign in to CodeShield</h2>
+      <p class="hint" id="auth-intro">Access your security scanner.</p>
+      <form id="auth-form">
+        <div class="field">
+          <label for="auth-email">Email</label>
+          <input id="auth-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+        </div>
+        <div class="field">
+          <label for="auth-password">Password</label>
+          <input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="12" maxlength="128" required>
+          <p class="hint" id="password-hint" hidden>Use 12 to 128 characters.</p>
+        </div>
+        <button class="primary" id="auth-submit" type="submit">Log in</button>
+        <p class="error" id="auth-error" role="alert"></p>
+      </form>
+      <p id="auth-switch">New here? <button class="text-button" type="button" data-page="signup">Create an account</button></p>
+    </section>
+
+    <section class="page" id="scanner-page" hidden>
+      <section class="panel scanner-heading">
+        <div>
+          <div class="eyebrow">Your local code check</div>
+          <h2>Review code with clearer security guidance.</h2>
+          <p class="hint">Choose HTML, CSS, or Python source to get a prioritized list of patterns to review.</p>
+        </div>
+        <img class="code-illustration" src="/assets/client-code.svg" alt="Code editor with a security shield and scan checkmark" width="520" height="360" loading="lazy" decoding="async">
+      </section>
+      <section class="panel" aria-labelledby="input-heading">
+        <h2 id="input-heading">Choose source files or paste a snippet</h2>
+        <div class="grid">
+          <div>
+            <label for="files">Select files</label>
+            <input id="files" type="file" multiple accept=".html,.htm,.css,.py">
+            <p class="hint">Only .html, .htm, .css, and .py files are scanned. Maximum 20 files and 1 MB per file.</p>
+          </div>
+          <div>
+            <label for="language">Snippet language</label>
+            <select id="language">
+              <option>HTML</option>
+              <option>CSS</option>
+              <option>Python</option>
+            </select>
+            <p class="hint">A pasted snippet is scanned only when no files are selected.</p>
+          </div>
+        </div>
+        <label for="source">Code snippet</label>
+        <textarea id="source" placeholder="Paste HTML, CSS, or Python source here..."></textarea>
+        <div class="actions">
+          <button id="scan" class="primary" type="button">Scan locally</button>
+          <button id="download" class="secondary" type="button" disabled>Download JSON report</button>
+        </div>
+        <div id="status" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="panel results" aria-labelledby="results-heading">
+        <div class="summary">
+          <h2 id="results-heading">Findings</h2>
+          <div id="counts" class="counts" aria-live="polite"></div>
+        </div>
+        <div id="findings" class="empty">Run a scan to see results here.</div>
+      </section>
+      <aside class="notice">
+        This educational scanner uses simple static patterns. Findings may be false positives, and missed issues are possible.
+        Source files are read in your browser and are not uploaded to the CodeShield server. Review and test suggested fixes;
+        this tool does not guarantee that code is secure.
+      </aside>
+    </section>
+
+    <section class="page panel" id="admin-page" aria-labelledby="admin-heading" hidden>
+      <div class="admin-heading">
+        <div>
+          <div class="eyebrow">Administration</div>
+          <h2 id="admin-heading">Administrator dashboard</h2>
+          <p class="hint">Account overview. Passwords and authentication secrets are never displayed here.</p>
+        </div>
+        <img class="code-illustration" src="/assets/admin-code.svg" alt="Admin dashboard with user counts and account activity" width="520" height="360" loading="lazy" decoding="async">
+      </div>
+      <div class="counts" id="admin-stats" aria-live="polite"></div>
+      <p class="error" id="admin-error" role="alert"></p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Email</th><th>Role</th><th>Created</th></tr></thead>
+          <tbody id="user-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <a href="https://21st.dev/@serafimcloud/themes/zen-linen" target="_blank" rel="noopener noreferrer">Zen Linen theme reference on 21st.dev</a>
+    </footer>
+  </main>
+  <script src="/scanner.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

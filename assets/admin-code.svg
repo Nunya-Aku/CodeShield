@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 360" role="img" aria-labelledby="title description">
+  <title id="title">Administrator dashboard illustration</title>
+  <desc id="description">A dashboard with user accounts, activity rows, and a code window.</desc>
+  <rect x="20" y="24" width="480" height="312" rx="26" fill="#eee7db"/>
+  <rect x="54" y="57" width="412" height="246" rx="16" fill="#fffdfa"/>
+  <rect x="54" y="57" width="412" height="43" rx="16" fill="#e4dccf"/>
+  <path d="M54 84v16h412V84" fill="#e4dccf"/>
+  <circle cx="78" cy="79" r="6" fill="#bd7666"/>
+  <circle cx="98" cy="79" r="6" fill="#d2a653"/>
+  <rect x="122" y="74" width="90" height="9" rx="4" fill="#9b8c76"/>
+  <rect x="75" y="120" width="112" height="67" rx="10" fill="#f3efe8"/>
+  <rect x="201" y="120" width="112" height="67" rx="10" fill="#f3efe8"/>
+  <rect x="327" y="120" width="112" height="67" rx="10" fill="#f3efe8"/>
+  <circle cx="96" cy="143" r="9" fill="#88a17d"/>
+  <circle cx="222" cy="143" r="9" fill="#c28a72"/>
+  <circle cx="348" cy="143" r="9" fill="#d2a653"/>
+  <rect x="112" y="139" width="56" height="8" rx="4" fill="#c8bba7"/>
+  <rect x="238" y="139" width="56" height="8" rx="4" fill="#c8bba7"/>
+  <rect x="364" y="139" width="56" height="8" rx="4" fill="#c8bba7"/>
+  <rect x="88" y="160" width="68" height="15" rx="6" fill="#75654e"/>
+  <rect x="214" y="160" width="48" height="15" rx="6" fill="#75654e"/>
+  <rect x="340" y="160" width="36" height="15" rx="6" fill="#75654e"/>
+  <rect x="75" y="205" width="365" height="12" rx="6" fill="#e9e2d6"/>
+  <rect x="75" y="230" width="365" height="12" rx="6" fill="#f1ede6"/>
+  <rect x="75" y="255" width="365" height="12" rx="6" fill="#e9e2d6"/>
+  <circle cx="94" cy="211" r="5" fill="#88a17d"/>
+  <circle cx="94" cy="236" r="5" fill="#c28a72"/>
+  <circle cx="94" cy="261" r="5" fill="#88a17d"/>
+  <rect x="112" y="208" width="106" height="6" rx="3" fill="#9b8c76"/>
+  <rect x="112" y="233" width="143" height="6" rx="3" fill="#9b8c76"/>
+  <rect x="112" y="258" width="92" height="6" rx="3" fill="#9b8c76"/>
+  <rect x="359" y="205" width="58" height="12" rx="6" fill="#dce8d7"/>
+  <rect x="359" y="230" width="58" height="12" rx="6" fill="#f4e3df"/>
+  <rect x="359" y="255" width="58" height="12" rx="6" fill="#dce8d7"/>
+</svg>
